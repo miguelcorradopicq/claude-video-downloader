@@ -2,13 +2,18 @@
 
 Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoivent automatiquement au démarrage suivant de l'application Claude.
 
+## 2026-12-03 (3)
+
+- **Réponse plus courte** : une fois la vidéo téléchargée, Claude répond seulement avec un lien vers le dossier. Demande-lui la taille ou la résolution si tu en as besoin.
+- Gain du ffmpeg natif sur PC ARM corrigé : environ 2 fois plus rapide, et non 5.
+
 ## 2026-12-03 (2)
 
 - **Noms de fichiers distincts** : le nom finit maintenant toujours par la version (« - WhatsApp », « - Discord », « - Email » ou « - Max »). Avant, demander la même vidéo en WhatsApp puis en Max remplaçait le premier fichier par le second.
 
 ## 2026-12-03
 
-- **ffmpeg natif sur PC ARM** (Snapdragon) : l'installation prend maintenant le build ffmpeg de yt-dlp, en ARM64 sur les PC ARM et en x64 sinon. L'ancien n'existait qu'en x64 et tournait en émulation : sur un Snapdragon X Elite, l'encodage va environ 5 fois plus vite.
+- **ffmpeg natif sur PC ARM** (Snapdragon) : l'installation prend maintenant le build ffmpeg de yt-dlp, en ARM64 sur les PC ARM et en x64 sinon. L'ancien n'existait qu'en x64 et tournait en émulation : sur un Snapdragon X Elite, l'encodage va environ 2 fois plus vite.
 - Les ordinateurs où ffmpeg est déjà installé ne changent pas. Sur un PC ARM qui a encore l'ancien, `/video-downloader:installation` le signale et propose de le remplacer.
 
 ## 2026-11-27 (2)

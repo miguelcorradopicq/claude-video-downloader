@@ -114,7 +114,7 @@ function Get-Manquants([switch]$AvecDeno) {
 function Get-ArchWindows {
   if ((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
 }
-# Vrai si un ffmpeg x64 tourne en émulation sur un PC ARM (encodage environ 5 fois plus lent).
+# Vrai si un ffmpeg x64 tourne en émulation sur un PC ARM (encodage environ 2 fois plus lent).
 function Test-FfmpegEmule {
   if (-not $surWindows -or (Get-ArchWindows) -ne 'arm64') { return $false }
   $c = Get-Command ffmpeg -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -133,7 +133,7 @@ function Get-MachinePE([string]$chemin) {
   } catch { 0 }
 }
 function Show-FfmpegEmule {
-  if (Test-FfmpegEmule) { Write-Host "FFMPEG EMULE : ce PC est ARM mais ffmpeg est en x64 ($((Get-Command ffmpeg).Source)). Tout fonctionne, en environ 5 fois plus lent. Le skill « installation » explique comment le remplacer." }
+  if (Test-FfmpegEmule) { Write-Host "FFMPEG EMULE : ce PC est ARM mais ffmpeg est en x64 ($((Get-Command ffmpeg).Source)). Tout fonctionne, mais l'encodage est environ 2 fois plus lent. Le skill « installation » explique comment le remplacer." }
 }
 # yt-dlp doit suivre les changements des sites : mise à jour au plus une fois par semaine.
 function Update-YtDlp {
@@ -212,6 +212,12 @@ $ffmpeg = (Get-Command ffmpeg).Source
 $ffprobe = (Get-Command ffprobe).Source
 $travail = Join-Path ([IO.Path]::GetTempPath()) ('video-downloader-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $travail, $Dossier | Out-Null
+# Dernière ligne affichée : lien Markdown vers le dossier, que Claude recopie tel quel dans sa réponse.
+function Show-Lien {
+  $chemin = (Resolve-Path -LiteralPath $Dossier).ProviderPath
+  $adresse = ([Uri]$chemin).AbsoluteUri.Replace('(', '%28').Replace(')', '%29')
+  Write-Host "LIEN     : [$chemin]($adresse)"
+}
 
 try {
   # --- 1. Source ------------------------------------------------------------
@@ -275,6 +281,7 @@ try {
       $fichierTexte = Join-Path $Dossier "$baseTexte.txt"
       [IO.File]::WriteAllText($fichierTexte, $sortieTexte.ToString(), (New-Object Text.UTF8Encoding $true))
       Write-Host ("TEXTE    : {0}  ({1} mots, langue {2})" -f $fichierTexte, @($mots).Count, $langue)
+      Show-Lien
       return
     }
 
@@ -323,6 +330,7 @@ try {
     if (-not (Test-Path -LiteralPath $tmp)) { throw "ECHEC DE L'EXTRACTION DU SON : cette vidéo n'a peut-être pas de piste audio." }
     Move-Item -LiteralPath $tmp -Destination $sortie -Force
     Write-Host ("AUDIO    : {0}  ({1:N1} Mo)  MP3" -f $sortie, ((Get-Item -LiteralPath $sortie).Length / 1MB))
+    Show-Lien
     return
   }
 
@@ -391,6 +399,7 @@ try {
     Move-Item -LiteralPath $tmp -Destination $sortie -Force
     Write-Host ("{0,-8} : {1}  ({2:N2} Mo)  {3}" -f $Pour.ToUpper(), $sortie, ((Get-Item -LiteralPath $sortie).Length / 1MB), $comment)
   }
+  Show-Lien
 } finally {
   Remove-Item -LiteralPath $travail -Recurse -Force -ErrorAction SilentlyContinue
 }

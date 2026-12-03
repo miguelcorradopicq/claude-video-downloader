@@ -16,7 +16,7 @@ Réponds toujours en français.
 - Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/video.ps1" "<LIEN>" [options]`
 - macOS / Linux : `pwsh -NoProfile -File "${CLAUDE_SKILL_DIR}/scripts/video.ps1" "<LIEN>" [options]`
 - Délai de la commande : 10 minutes. Si la vidéo dure plus d'environ 15 minutes et doit être réencodée, lance-la en arrière-plan.
-- La dernière ligne donne le résultat : `WHATSAPP : <chemin> (<taille>) <comment>` (ou `DISCORD`, `EMAIL`), `MAX : ...`, `AUDIO : ...` ou `TEXTE : ...`.
+- La dernière ligne (`LIEN : [dossier](file:///...)`) est le lien à donner à l'utilisateur. Juste avant, le résultat : `WHATSAPP : <chemin> (<taille>) <comment>` (ou `DISCORD`, `EMAIL`), `MAX : ...`, `AUDIO : ...` ou `TEXTE : ...`.
 - Une fois par semaine, le script met yt-dlp à jour tout seul (ligne `MISE A JOUR`) : rien à dire à l'utilisateur.
 
 ## Quelle version
@@ -32,7 +32,7 @@ Réponds toujours en français.
 
 ## Texte, résumé, transcription
 
-- « donne-moi le texte », « transcription », « sous-titres » → `-Texte` : le texte est enregistré en `.txt` dans le dossier des vidéos. Donne le chemin et les premières lignes.
+- « donne-moi le texte », « transcription », « sous-titres » → `-Texte` : le texte est enregistré en `.txt` dans le dossier des vidéos. Réponds avec le lien du dossier, comme pour une vidéo.
 - « résume cette vidéo », « de quoi ça parle » → `-Texte -Dossier "<dossier temporaire>"` (Windows : `%TEMP%\video-downloader-textes` ; Mac : `$TMPDIR/video-downloader-textes`). Lis le fichier, résume en français (idées principales en quelques puces, puis la conclusion), puis supprime le fichier. Ne télécharge pas la vidéo, sauf si l'utilisateur la demande aussi.
 - Le texte vient des sous-titres de la vidéo (de la langue d'origine en priorité). Si le script répond « PAS DE SOUS-TITRES », dis que cette vidéo n'en a pas et qu'on ne peut donc pas en tirer le texte.
 
@@ -53,7 +53,13 @@ Si le script affiche « DENO MANQUANT » (installations faites avant l'ajout de 
 
 ## Réponse à l'utilisateur
 
-Une ou deux phrases courtes : nom du fichier, taille, dossier, et si la vidéo a été copiée sans perte ou réencodée (avec la résolution). À dire une seule fois : dans WhatsApp, envoyer le fichier en **Document** évite que WhatsApp le recompresse.
+**Quand tout s'est bien passé, réponds uniquement avec le lien Markdown de la ligne `LIEN`, recopié tel quel** (sans le mot `LIEN`, sans bloc de code), même pour plusieurs versions ou plusieurs vidéos du même dossier. Exemple de réponse complète :
+
+[D:\Vidéos](file:///D:/Vid%C3%A9os)
+
+Pas de tableau, de taille, de résolution, de conseil ni de remarque (playlist, mise à jour…). Donne ces détails seulement si l'utilisateur les demande.
+
+Ajoute une phrase courte seulement si l'utilisateur doit le savoir : une vidéo a échoué, la limite est dépassée (« ATTENTION »), un outil a été ajouté (« DENO MANQUANT »), ou la vidéo vient d'une capture d'écran (quelle source).
 
 ## Comment est faite la version légère (si on te le demande)
 
