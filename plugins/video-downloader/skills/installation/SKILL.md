@@ -19,6 +19,7 @@ Sous Windows, PowerShell est déjà là. Sur Mac, si `pwsh` est introuvable : `b
 Lance le script avec `-InstallerOutils`. Il utilise winget (Windows) ou Homebrew (Mac) et installe seulement ce qui manque. deno est le moteur JavaScript dont yt-dlp a besoin pour YouTube.
 - S'il répond « OUTILS OK », passe à la suite.
 - S'il répond « OUTILS MANQUANTS après installation », c'est en général le PATH qui n'est pas encore à jour : dis à l'utilisateur de quitter complètement l'application Claude (aussi depuis la zone de notification sous Windows), de la rouvrir, puis de taper `/video-downloader:installation` pour finir.
+- S'il affiche « FFMPEG EMULE » (PC ARM avec un ffmpeg x64), termine d'abord l'installation, puis propose à l'utilisateur de remplacer ffmpeg par la version ARM, environ 5 fois plus rapide. Ne désinstalle rien sans son accord : d'autres logiciels peuvent utiliser ce ffmpeg. S'il dit oui : `winget list ffmpeg` pour trouver le paquet (souvent `Gyan.FFmpeg`), `winget uninstall --id <paquet> -e`, puis relance `-InstallerOutils`, qui installe la version ARM. Si ffmpeg n'a pas été installé par winget, n'y touche pas.
 
 ## 3. Réglages (une seule question à l'utilisateur)
 

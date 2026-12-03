@@ -108,6 +108,31 @@ function Get-Manquants([switch]$AvecDeno) {
   $outils = @('yt-dlp', 'ffmpeg', 'ffprobe'); if ($AvecDeno) { $outils += 'deno' }
   $outils | Where-Object { -not (Get-Command $_ -ErrorAction SilentlyContinue) }
 }
+# Architecture du PC, lue dans le registre : juste même si PowerShell tourne en émulation x64.
+function Get-ArchWindows {
+  if ((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+}
+# Vrai si un ffmpeg x64 tourne en émulation sur un PC ARM (encodage environ 5 fois plus lent).
+function Test-FfmpegEmule {
+  if (-not $surWindows -or (Get-ArchWindows) -ne 'arm64') { return $false }
+  $c = Get-Command ffmpeg -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $c) { return $false }
+  (Get-MachinePE $c.Source) -eq 0x8664
+}
+# Architecture d'un .exe d'après son en-tête PE : 0x8664 = x64, 0xAA64 = ARM64, 0 = illisible.
+function Get-MachinePE([string]$chemin) {
+  try {
+    $flux = [IO.File]::Open($chemin, 'Open', 'Read', 'ReadWrite')
+    try {
+      $lecteur = New-Object IO.BinaryReader $flux
+      $flux.Position = 0x3C; $flux.Position = $lecteur.ReadInt32() + 4
+      [int]$lecteur.ReadUInt16()
+    } finally { $flux.Dispose() }
+  } catch { 0 }
+}
+function Show-FfmpegEmule {
+  if (Test-FfmpegEmule) { Write-Host "FFMPEG EMULE : ce PC est ARM mais ffmpeg est en x64 ($((Get-Command ffmpeg).Source)). Tout fonctionne, en environ 5 fois plus lent. Le skill « installation » explique comment le remplacer." }
+}
 # yt-dlp doit suivre les changements des sites : mise à jour au plus une fois par semaine.
 function Update-YtDlp {
   $marque = Join-Path $maison '.video-downloader-maj'
@@ -127,7 +152,8 @@ if ($InstallerOutils) {
   elseif ($surWindows) {
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw "winget est introuvable. Installe « App Installer » depuis le Microsoft Store, puis relance." }
     if ($m -contains 'yt-dlp') { winget install --id yt-dlp.yt-dlp -e --silent --accept-source-agreements --accept-package-agreements | Out-Host }
-    if ($m -contains 'ffmpeg' -or $m -contains 'ffprobe') { winget install --id Gyan.FFmpeg -e --silent --accept-source-agreements --accept-package-agreements | Out-Host }
+    # Build ffmpeg de yt-dlp : natif sur les PC ARM (Gyan.FFmpeg n'existe qu'en x64).
+    if ($m -contains 'ffmpeg' -or $m -contains 'ffprobe') { winget install --id yt-dlp.FFmpeg -e --architecture (Get-ArchWindows) --silent --accept-source-agreements --accept-package-agreements | Out-Host }
     if ($m -contains 'deno') { winget install --id DenoLand.Deno -e --silent --accept-source-agreements --accept-package-agreements | Out-Host }
   } elseif ($surMac) {
     if (-not (Get-Command brew -ErrorAction SilentlyContinue)) { throw "Homebrew est introuvable. Installe-le depuis https://brew.sh, puis relance." }
@@ -137,11 +163,13 @@ if ($InstallerOutils) {
   $m = Get-Manquants -AvecDeno
   if ($m) { Write-Host "OUTILS MANQUANTS après installation : $($m -join ', '). Ferme et rouvre l'application Claude, puis relance -Verifier." }
   else { Write-Host 'OUTILS OK : yt-dlp, ffmpeg, ffprobe et deno sont installés.' }
+  Show-FfmpegEmule
   return
 }
 if ($Verifier) {
   $m = Get-Manquants -AvecDeno
   if ($m) { Write-Host "OUTILS MANQUANTS : $($m -join ', ')" } else { Write-Host 'OUTILS OK : yt-dlp, ffmpeg, ffprobe, deno' }
+  Show-FfmpegEmule
   Show-Reglages
   return
 }

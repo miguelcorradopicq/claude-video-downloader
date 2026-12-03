@@ -2,6 +2,11 @@
 
 Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoivent automatiquement au démarrage suivant de l'application Claude.
 
+## 2026-12-03
+
+- **ffmpeg natif sur PC ARM** (Snapdragon) : l'installation prend maintenant le build ffmpeg de yt-dlp, en ARM64 sur les PC ARM et en x64 sinon. L'ancien n'existait qu'en x64 et tournait en émulation : sur un Snapdragon X Elite, l'encodage va environ 5 fois plus vite.
+- Les ordinateurs où ffmpeg est déjà installé ne changent pas. Sur un PC ARM qui a encore l'ancien, `/video-downloader:installation` le signale et propose de le remplacer.
+
 ## 2026-11-27 (2)
 
 - Page d'installation refaite en noir et blanc, avec les réglages exacts de la session (Code, This computer, Sonnet, Medium, Auto), une étape pour vérifier les mises à jour automatiques et une rubrique « Si ça bloque ».

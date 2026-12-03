@@ -98,7 +98,7 @@ Change-les en le demandant à Claude ou avec `/video-downloader:reglages`.
 ## Ce qui est installé sur l'ordinateur
 
 - **yt-dlp** : téléchargement depuis les sites vidéo ;
-- **ffmpeg** : préparation des fichiers ;
+- **ffmpeg** : préparation des fichiers (en version native sur les PC ARM Snapdragon) ;
 - **deno** : moteur JavaScript dont yt-dlp a besoin pour YouTube ;
 - sur Mac seulement, **PowerShell** (`brew install powershell`), qui fait tourner le script.
 
