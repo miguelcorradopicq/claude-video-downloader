@@ -22,8 +22,9 @@ Ce fichier sert à reprendre le projet dans n'importe quelle session Claude Code
 
 - Limite WhatsApp : 180 Mo, comptée comme Windows l'affiche (Mio). Un fichier de 178,76 Mo est passé lors d'un test ; la cible est donc 178 Mo.
 - Vidéo déjà en H.264/AAC sous la limite : copie sans réencodage.
-- Sinon : trois extraits de 15 s encodés en CRF 22 à chaque hauteur (1080, 720, 540, 480, 360), on garde la plus haute qui tient ; encodage final libx264 en deux passes au plus petit du budget et du débit d'un CRF 18. Le résultat d'un encodage 2 passes dépasse d'environ 1,3 % le calcul, d'où la marge de 0,985.
+- Sinon : trois extraits de 15 s encodés en CRF 28 à chaque hauteur (1080, 720, 540, 480, 360), on garde la plus haute qui tient ; encodage final libx264 en deux passes au plus petit du budget et du débit d'un CRF 18. Le résultat d'un encodage 2 passes dépasse d'environ 1,3 % le calcul, d'où la marge de 0,985.
 - Mesures : au même débit, le 720p bat le 540p (SSIM 0,996 contre 0,983 sur une conférence filmée).
+- Seuil de choix de la résolution (`-CrfPlancher`) : passé de 22 à 28 le 2026-12-03, après mesure du VMAF (comparaison à la version Max, agrandie à la même taille) sur quatre vidéos. Conversions complètes, même taille de fichier, ancien seuil puis nouveau : clip de 52 s sous 9 Mo, 540p 87,7 puis 720p 90,6 ; jeu vidéo de 95 s sous 22 Mo, 540p 80,8 puis 720p 83,6 ; jeu vidéo en 60 images/s de 290 s sous 178 Mo, 540p 88,0 puis 720p 89,3. Sur des passages d'une conférence à 350 kb/s : 720p 90,1 puis 1080p 94,8. Cas le moins favorable mesuré : 75,4 au lieu de 77,0 (jeu vidéo très animé, juste à la limite du seuil). L'encodage est un peu plus long quand la résolution monte (371 s contre 302 s pour la vidéo de 290 s).
 - WhatsApp refuse le VP9 ; un envoi en « Document » évite la recompression de WhatsApp (sources non officielles).
 - Mêmes calculs pour `-Pour Discord` (9,5 Mio, sous la limite de 10 Mo de Discord en version gratuite) et `-Pour Email` (13,5 Mio : une pièce jointe grossit d'environ 37 % à l'envoi, ce qui reste sous 20 Mo pour Outlook et 25 Mo pour Gmail). Sous 600 kb/s au total, le son est réencodé en 64 kb/s.
 

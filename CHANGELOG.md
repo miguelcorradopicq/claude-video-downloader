@@ -2,6 +2,10 @@
 
 Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoivent automatiquement au démarrage suivant de l'application Claude.
 
+## 2026-12-03 (4)
+
+- **Versions WhatsApp, Discord et e-mail plus nettes** : quand une vidéo doit être réduite, l'outil garde plus souvent une résolution plus haute (par exemple 720p au lieu de 540p), pour la même taille de fichier. La préparation peut être un peu plus longue.
+
 ## 2026-12-03 (3)
 
 - **Réponse plus courte** : une fois la vidéo téléchargée, Claude répond seulement avec un lien vers le dossier. Demande-lui la taille ou la résolution si tu en as besoin.

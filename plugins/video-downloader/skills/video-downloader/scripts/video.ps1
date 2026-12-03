@@ -10,7 +10,7 @@
   Version légère (Mode WhatsApp, avec -Pour WhatsApp|Discord|Email) : la meilleure qualité possible sous la limite,
   sans jamais gonfler le fichier.
     1. Déjà en H.264/AAC et sous la limite -> simple copie (remux), aucune perte.
-    2. Sinon, le script MESURE la vidéo : trois extraits de 15 s encodés en CRF 22 à chaque hauteur
+    2. Sinon, le script MESURE la vidéo : trois extraits de 15 s encodés en CRF 28 à chaque hauteur
        (1080, 720, 540, 480, 360 sur le petit côté) ; il garde la plus haute qui tient.
     3. Encodage final en 2 passes au plus petit de (budget, débit d'un CRF 18).
     Limites : WhatsApp 178 Mo (réglage LimiteMo), Discord 9,5 Mo, e-mail 13,5 Mo (Gmail 25 Mo et Outlook 20 Mo,
@@ -51,7 +51,7 @@ param(
   [double]$LimiteMo = 0,
   [string]$Navigateur,     # navigateur dont on reprend la connexion : chrome, edge, firefox, safari, brave
   [switch]$SansNavigateur, # avec -Enregistrer : ne plus utiliser de navigateur par défaut
-  [int]$CrfPlancher = 22,  # qualité minimale acceptée pour choisir la résolution
+  [int]$CrfPlancher = 28,  # seuil mesuré (VMAF, voir MAINTENANCE.md) : au-delà, la résolution inférieure est aussi bonne ou meilleure
   [int]$CrfPlafond = 18,   # qualité « transparente » : au-delà, inutile de dépenser des octets
   [switch]$Enregistrer,
   [switch]$Reglages,
