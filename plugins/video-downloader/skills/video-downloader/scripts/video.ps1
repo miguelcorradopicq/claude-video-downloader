@@ -16,7 +16,9 @@
     Limites : WhatsApp 178 Mo (réglage LimiteMo), Discord 9,5 Mo, e-mail 13,5 Mo (Gmail 25 Mo et Outlook 20 Mo,
     encodage de la pièce jointe compris). -LimiteMo force une autre limite.
   Version Max : le meilleur fichier fourni par le site, sans réencodage.
-  LesDeux : la version Max et la version légère, suffixées « - Max » et « - WhatsApp » (ou Discord, Email).
+  LesDeux : la version Max et la version légère.
+  Le nom du fichier finit toujours par la version (« - Max », « - WhatsApp », « - Discord », « - Email ») :
+  demander une autre version de la même vidéo n'écrase jamais la précédente.
   Audio : le son seul, en MP3 (VBR qualité 2, environ 190 kb/s).
   Extrait : -Debut 1:20 -Fin 2:05 (l'un ou l'autre suffit) coupe avant de préparer la version demandée.
   Texte : -Texte enregistre le texte des sous-titres (langue d'origine, sinon français, sinon anglais) dans un .txt.
@@ -210,7 +212,6 @@ $ffmpeg = (Get-Command ffmpeg).Source
 $ffprobe = (Get-Command ffprobe).Source
 $travail = Join-Path ([IO.Path]::GetTempPath()) ('video-downloader-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $travail, $Dossier | Out-Null
-$suffixe = $Mode -eq 'LesDeux'
 
 try {
   # --- 1. Source ------------------------------------------------------------
@@ -288,6 +289,7 @@ try {
   }
   $base = [IO.Path]::GetFileNameWithoutExtension($src)
   $ext = [IO.Path]::GetExtension($src)
+  if (-not $telecharge) { $base = $base -replace ' - Max$', '' }   # fichier local déjà préparé en Max
 
   # --- 2. Extrait -----------------------------------------------------------
   if ($extrait) {
@@ -327,9 +329,8 @@ try {
   # --- 4. Version Max -------------------------------------------------------
   if ($Mode -in 'Max', 'LesDeux') {
     if ($telecharge -or $extrait) {
-      $nom = if ($suffixe) { "$base - Max$ext" } else { "$base$ext" }
-      $dest = Join-Path $Dossier $nom
-      if ($suffixe) { Copy-Item -LiteralPath $src -Destination $dest -Force }
+      $dest = Join-Path $Dossier "$base - Max$ext"
+      if ($Mode -eq 'LesDeux') { Copy-Item -LiteralPath $src -Destination $dest -Force }
       else { Move-Item -LiteralPath $src -Destination $dest -Force; $src = $dest }
       Write-Host ("MAX      : {0}  ({1:N1} Mo){2}" -f $dest, ((Get-Item -LiteralPath $dest).Length / 1MB), $(if ($extrait) { '  extrait réencodé en CRF 18 (qualité quasi identique)' } else { '' }))
     } else { Write-Host 'MAX      : fichier local conservé tel quel.' }
@@ -339,8 +340,7 @@ try {
   if ($Mode -in 'WhatsApp', 'LesDeux') {
     $info = Get-Info $src
     $budget = $LimiteMo * 1MB * 0.985          # marge : l'encodage 2 passes dépasse d'environ 1,3 %
-    $nomSortie = if ($suffixe) { "$base - $Pour.mp4" } else { "$base.mp4" }
-    $sortie = Join-Path $Dossier $nomSortie
+    $sortie = Join-Path $Dossier "$base - $Pour.mp4"
     $tmp = Join-Path $travail 'sortie.mp4'
     $serre = ($budget * 8 / $info.Dur) -lt 600000  # moins de 600 kb/s au total : on économise sur le son
 

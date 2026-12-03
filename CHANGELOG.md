@@ -2,6 +2,10 @@
 
 Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoivent automatiquement au démarrage suivant de l'application Claude.
 
+## 2026-12-03 (2)
+
+- **Noms de fichiers distincts** : le nom finit maintenant toujours par la version (« - WhatsApp », « - Discord », « - Email » ou « - Max »). Avant, demander la même vidéo en WhatsApp puis en Max remplaçait le premier fichier par le second.
+
 ## 2026-12-03
 
 - **ffmpeg natif sur PC ARM** (Snapdragon) : l'installation prend maintenant le build ffmpeg de yt-dlp, en ARM64 sur les PC ARM et en x64 sinon. L'ancien n'existait qu'en x64 et tournait en émulation : sur un Snapdragon X Elite, l'encodage va environ 5 fois plus vite.

@@ -10,6 +10,8 @@ Colle un lien vidéo dans Claude Code (YouTube, Shorts, LinkedIn, Facebook, Inst
 - **Extrait** : écris « de 1:20 à 2:05 » (ou seulement un début ou une fin) pour ne garder qu'un passage, avec n'importe quelle version.
 - **Résumé ou texte** : écris « résume » pour que Claude te résume la vidéo, ou « donne-moi le texte » pour la transcription complète dans un fichier. Le texte vient des sous-titres de la vidéo.
 
+Le nom du fichier finit par la version (« - WhatsApp », « - Max »…) : tu peux demander plusieurs versions de la même vidéo sans en écraser une.
+
 Astuce : dans WhatsApp, envoie le fichier en **Document** pour éviter que WhatsApp le recompresse.
 
 ## Installation (2 minutes)
