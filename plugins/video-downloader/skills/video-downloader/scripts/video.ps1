@@ -23,6 +23,10 @@
   Extrait : -Debut 1:20 -Fin 2:05 (l'un ou l'autre suffit) coupe avant de préparer la version demandée.
   Texte : -Texte enregistre le texte des sous-titres (langue d'origine, sinon français, sinon anglais) dans un .txt.
 
+  Sortie : en cas de succès, seulement une ligne « FICHIER : [nom](file:///...) » par fichier créé (lien déjà
+  encodé, à recopier tel quel) ; en cas d'échec, une ligne « ECHEC : <raison courte> ». Les avertissements utiles
+  (ATTENTION, DENO MANQUANT) restent affichés. -Detail affiche tout (yt-dlp, ffmpeg, résolution, taille, dossier).
+
   yt-dlp est mis à jour automatiquement une fois par semaine (winget ou Homebrew), au premier téléchargement.
 
   Réglages (dossier, version par défaut, limite WhatsApp, navigateur) : ~/.video-downloader.json,
@@ -56,8 +60,15 @@ param(
   [switch]$Enregistrer,
   [switch]$Reglages,
   [switch]$Verifier,
-  [switch]$InstallerOutils
+  [switch]$InstallerOutils,
+  [switch]$Detail          # sortie complète, pour un diagnostic
 )
+# Toute erreur finit en une seule ligne lisible (les blocs finally s'exécutent avant).
+trap {
+  Write-Host "ECHEC : $($_.Exception.Message)"
+  if ($Detail) { Write-Host $_.InvocationInfo.PositionMessage }
+  exit 1
+}
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 $surWindows = ($PSVersionTable.PSEdition -eq 'Desktop') -or $IsWindows
@@ -97,6 +108,8 @@ if ($Enregistrer) {
   if (-not $Source) { return }
 }
 if ($Reglages) { Show-Reglages; return }
+
+function Write-Detail([string]$texte) { if ($Detail) { Write-Host $texte } }
 
 # --- Outils -----------------------------------------------------------------
 function Update-Path {
@@ -144,8 +157,8 @@ function Update-YtDlp {
     if ($surWindows -and (Get-Command winget -ErrorAction SilentlyContinue)) {
       winget upgrade --id yt-dlp.yt-dlp -e --silent --accept-source-agreements --accept-package-agreements | Out-Null
     } elseif ($surMac -and (Get-Command brew -ErrorAction SilentlyContinue)) { brew upgrade yt-dlp | Out-Null }
-    Write-Host "MISE A JOUR : yt-dlp vérifié (version $(& yt-dlp --version))"
-  } catch { Write-Host "MISE A JOUR : yt-dlp n'a pas pu être vérifié, on continue." }
+    Write-Detail "MISE A JOUR : yt-dlp vérifié (version $(& yt-dlp --version))"
+  } catch { Write-Detail "MISE A JOUR : yt-dlp n'a pas pu être vérifié, on continue." }
 }
 Update-Path
 if ($InstallerOutils) {
@@ -212,11 +225,39 @@ $ffmpeg = (Get-Command ffmpeg).Source
 $ffprobe = (Get-Command ffprobe).Source
 $travail = Join-Path ([IO.Path]::GetTempPath()) ('video-downloader-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $travail, $Dossier | Out-Null
-# Dernière ligne affichée : lien Markdown vers le dossier, que Claude recopie tel quel dans sa réponse.
-function Show-Lien {
-  $chemin = (Resolve-Path -LiteralPath $Dossier).ProviderPath
-  $adresse = ([Uri]$chemin).AbsoluteUri.Replace('(', '%28').Replace(')', '%29')
-  Write-Host "LIEN     : [$chemin]($adresse)"
+# Lien file:/// vers un chemin : chaque morceau est encodé (espaces, accents, emojis, parenthèses, #, %).
+function ConvertTo-LienFichier([string]$chemin) {
+  $morceaux = $chemin.Replace('\', '/').Split('/') | ForEach-Object {
+    if ($_ -match '^[A-Za-z]:$') { $_ } else { [Uri]::EscapeDataString($_).Replace('(', '%28').Replace(')', '%29').Replace("'", '%27').Replace('!', '%21').Replace('*', '%2A') }
+  }
+  $adresse = $morceaux -join '/'
+  if ($adresse.StartsWith('/')) { "file://$adresse" } else { "file:///$adresse" }
+}
+# Raison courte d'un échec de yt-dlp, lisible en une ligne (le détail complet : -Detail).
+function Get-RaisonEchec([string[]]$messages) {
+  $err = ($messages | Where-Object { $_ -match 'ERROR' }) -join ' '
+  if ($err -match 'login|log in|sign in|cookies|members|private|authenticat|registered users|not available to you') {
+    return "post réservé aux membres, connexion navigateur nécessaire (relancer avec -Navigateur chrome, edge, firefox, safari ou brave)"
+  }
+  if ($err -match 'Unsupported URL') { return 'site non pris en charge ou lien qui ne mène pas à une vidéo' }
+  if ($err -match 'unavailable|has been removed|does not exist|404') { return 'vidéo introuvable ou supprimée' }
+  if ($err -match 'HTTP Error 403|Unable to extract|Requested format is not available') { return 'le site a bloqué yt-dlp (le mettre à jour puis réessayer une fois)' }
+  if ($err -match 'getaddrinfo|Failed to resolve|timed out|Connection') { return 'pas de connexion au site (vérifier internet)' }
+  if ($err) { $e = ($err -replace '\s+', ' ' -replace '^.*?ERROR:\s*', '').Trim(); if ($e.Length -gt 160) { $e = $e.Substring(0, 160) + '…' }; return "aucune vidéo récupérée ($e)" }
+  'aucune vidéo récupérée (relancer avec -Detail pour voir pourquoi)'
+}
+# Fin du script : une ligne « FICHIER : [nom](file:///...) » par fichier créé, que Claude recopie telle quelle.
+$fichiersCrees = New-Object System.Collections.Generic.List[string]
+function Add-Fichier([string]$chemin) { $fichiersCrees.Add((Resolve-Path -LiteralPath $chemin).ProviderPath) }
+function Show-Fichiers {
+  if ($Detail) {
+    $d = (Resolve-Path -LiteralPath $Dossier).ProviderPath
+    Write-Host "LIEN     : [$d]($(ConvertTo-LienFichier $d))"
+  }
+  foreach ($f in $fichiersCrees) {
+    $nom = [IO.Path]::GetFileName($f).Replace('[', '\[').Replace(']', '\]')
+    Write-Host "FICHIER : [$nom]($(ConvertTo-LienFichier $f))"
+  }
 }
 
 try {
@@ -246,12 +287,18 @@ try {
     } else { $ytArgs += @('-f', $format, '--merge-output-format', 'mp4') }
     if ($Navigateur) { $ytArgs += @('--cookies-from-browser', $Navigateur) }
     $ytArgs += $url
-    & yt-dlp @ytArgs | Out-Host
+    if ($Detail) { & yt-dlp @ytArgs | Out-Host; $sortieYt = @() }
+    else {
+      # Silencieux : on garde les messages pour en tirer une raison courte en cas d'échec.
+      $ancien = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+      $sortieYt = @(& yt-dlp --quiet --no-warnings @ytArgs 2>&1 | ForEach-Object { "$_" })
+      $ErrorActionPreference = $ancien
+    }
 
     # --- Texte des sous-titres ----------------------------------------------
     if ($Texte) {
       $subs = @(Get-ChildItem -LiteralPath $travail -File | Where-Object { $_.Extension -in '.vtt', '.srt' })
-      if (-not $subs) { Write-Host "PAS DE SOUS-TITRES : cette vidéo n'a ni sous-titres ni sous-titres automatiques ; impossible d'en tirer le texte."; return }
+      if (-not $subs) { throw "pas de sous-titres : cette vidéo n'a ni sous-titres ni sous-titres automatiques ; impossible d'en tirer le texte." }
       $choix = $null
       foreach ($motif in '\.fr-orig\.', '-orig\.', '\.fr(-FR)?\.', '\.en(-\w+)?\.') {
         $choix = $subs | Where-Object { $_.Name -match $motif } | Select-Object -First 1
@@ -280,15 +327,16 @@ try {
       if ($ligne) { [void]$sortieTexte.AppendLine($ligne) }
       $fichierTexte = Join-Path $Dossier "$baseTexte.txt"
       [IO.File]::WriteAllText($fichierTexte, $sortieTexte.ToString(), (New-Object Text.UTF8Encoding $true))
-      Write-Host ("TEXTE    : {0}  ({1} mots, langue {2})" -f $fichierTexte, @($mots).Count, $langue)
-      Show-Lien
+      Write-Detail ("TEXTE    : {0}  ({1} mots, langue {2})" -f $fichierTexte, @($mots).Count, $langue)
+      Add-Fichier $fichierTexte
+      Show-Fichiers
       return
     }
 
     $src = Get-ChildItem -LiteralPath $travail -File |
       Where-Object { $_.Extension -notin '.part', '.ytdl', '.json', '.jpg', '.webp', '.png', '.vtt', '.srt' } |
       Sort-Object Length -Descending | Select-Object -First 1 -ExpandProperty FullName
-    if (-not $src) { throw "ECHEC DU TELECHARGEMENT : aucune vidéo récupérée. Si le site demande d'être connecté, relance avec -Navigateur chrome (ou edge, firefox, safari)." }
+    if (-not $src) { throw (Get-RaisonEchec $sortieYt) }
     $telecharge = $true
   } else {
     if ($Texte) { throw 'Le texte ne peut être récupéré que depuis un lien.' }
@@ -305,7 +353,7 @@ try {
       # Découpe précise à l'image près : réencodage en qualité quasi transparente (CRF 18)
       $coupe = Join-Path $travail 'extrait.mp4'
       & $ffmpeg -y -hide_banner -loglevel error @coupeIn -i $src @coupeOut -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart $coupe
-      if (-not (Test-Path -LiteralPath $coupe)) { throw "ECHEC DE LA DECOUPE : vérifie que le début et la fin sont dans la durée de la vidéo." }
+      if (-not (Test-Path -LiteralPath $coupe)) { throw "découpe impossible : vérifie que le début et la fin sont dans la durée de la vidéo." }
       $src = $coupe; $ext = '.mp4'; $coupeIn = @(); $coupeOut = @()
     }
   }
@@ -327,10 +375,11 @@ try {
     $sortie = Join-Path $Dossier "$base.mp3"
     $tmp = Join-Path $travail 'sortie.mp3'
     & $ffmpeg -y -hide_banner -loglevel error @coupeIn -i $src @coupeOut -vn -c:a libmp3lame -q:a 2 $tmp
-    if (-not (Test-Path -LiteralPath $tmp)) { throw "ECHEC DE L'EXTRACTION DU SON : cette vidéo n'a peut-être pas de piste audio." }
+    if (-not (Test-Path -LiteralPath $tmp)) { throw "son impossible à extraire : cette vidéo n'a peut-être pas de piste audio." }
     Move-Item -LiteralPath $tmp -Destination $sortie -Force
-    Write-Host ("AUDIO    : {0}  ({1:N1} Mo)  MP3" -f $sortie, ((Get-Item -LiteralPath $sortie).Length / 1MB))
-    Show-Lien
+    Write-Detail ("AUDIO    : {0}  ({1:N1} Mo)  MP3" -f $sortie, ((Get-Item -LiteralPath $sortie).Length / 1MB))
+    Add-Fichier $sortie
+    Show-Fichiers
     return
   }
 
@@ -340,8 +389,9 @@ try {
       $dest = Join-Path $Dossier "$base - Max$ext"
       if ($Mode -eq 'LesDeux') { Copy-Item -LiteralPath $src -Destination $dest -Force }
       else { Move-Item -LiteralPath $src -Destination $dest -Force; $src = $dest }
-      Write-Host ("MAX      : {0}  ({1:N1} Mo){2}" -f $dest, ((Get-Item -LiteralPath $dest).Length / 1MB), $(if ($extrait) { '  extrait réencodé en CRF 18 (qualité quasi identique)' } else { '' }))
-    } else { Write-Host 'MAX      : fichier local conservé tel quel.' }
+      Write-Detail ("MAX      : {0}  ({1:N1} Mo){2}" -f $dest, ((Get-Item -LiteralPath $dest).Length / 1MB), $(if ($extrait) { '  extrait réencodé en CRF 18 (qualité quasi identique)' } else { '' }))
+      Add-Fichier $dest
+    } else { Write-Detail 'MAX      : fichier local conservé tel quel.'; Add-Fichier $src }
   }
 
   # --- 5. Version légère (WhatsApp, Discord, e-mail) -------------------------
@@ -395,11 +445,12 @@ try {
       }
       $comment = "réencodée en ${h}p, vidéo $([int]($cible / 1000)) kb/s ($pourquoi)"
     }
-    if ((Get-Item -LiteralPath $tmp).Length -gt $LimiteMo * 1MB) { $comment += " ; ATTENTION : dépasse encore la limite de $LimiteMo Mo, propose un extrait plus court" }
+    if ((Get-Item -LiteralPath $tmp).Length -gt $LimiteMo * 1MB) { Write-Host "ATTENTION : la version $Pour dépasse encore la limite de $LimiteMo Mo ; proposer un extrait plus court." }
     Move-Item -LiteralPath $tmp -Destination $sortie -Force
-    Write-Host ("{0,-8} : {1}  ({2:N2} Mo)  {3}" -f $Pour.ToUpper(), $sortie, ((Get-Item -LiteralPath $sortie).Length / 1MB), $comment)
+    Write-Detail ("{0,-8} : {1}  ({2:N2} Mo)  {3}" -f $Pour.ToUpper(), $sortie, ((Get-Item -LiteralPath $sortie).Length / 1MB), $comment)
+    Add-Fichier $sortie
   }
-  Show-Lien
+  Show-Fichiers
 } finally {
   Remove-Item -LiteralPath $travail -Recurse -Force -ErrorAction SilentlyContinue
 }

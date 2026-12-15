@@ -28,7 +28,7 @@ Il faut l'**application Claude** pour ordinateur (Windows ou Mac), avec l'onglet
 3. Claude installe tout seul le plugin, les outils nécessaires (yt-dlp, ffmpeg et deno) et les mises à jour automatiques. Il te pose une seule question : dans quel dossier enregistrer les vidéos, et quelle version faire par défaut. Accepte les autorisations qu'il demande.
 4. Ouvre une **nouvelle** session et colle un lien vidéo. C'est tout.
 
-Réglages conseillés pour la session : environnement **This computer** (pas Cloud), aucun dossier, modèle **Sonnet**, effort **Medium**, autorisations **Auto**. N'importe quel modèle sait utiliser l'outil.
+Réglages conseillés pour la session : environnement **This computer** (pas Cloud), aucun dossier, modèle **Sonnet**, effort **Medium**, autorisations **Auto**. N'importe quel modèle sait utiliser l'outil : pour un téléchargement, le skill passe de lui-même sur Haiku en effort bas, le plus rapide et le plus économique.
 
 Si Claude n'a pas pu activer les mises à jour automatiques (le mode Auto le bloque), tape `/plugin`, onglet **Marketplaces**, **video-tools**, et active **auto-update**.
 
@@ -121,7 +121,7 @@ plugins/video-downloader/
   skills/signaler/SKILL.md             signalement de problèmes et d'idées
 ```
 
-Le script peut aussi être lancé seul, sans Claude : `video.ps1 "<lien>" [-Mode WhatsApp|Max|LesDeux|Audio] [-Pour WhatsApp|Discord|Email] [-Debut 1:20] [-Fin 2:05] [-Texte] [-Dossier "<dossier>"]`, et `video.ps1 -Reglages`, `-Verifier`, `-InstallerOutils`, `-Enregistrer`.
+Le script peut aussi être lancé seul, sans Claude : `video.ps1 "<lien>" [-Mode WhatsApp|Max|LesDeux|Audio] [-Pour WhatsApp|Discord|Email] [-Debut 1:20] [-Fin 2:05] [-Texte] [-Dossier "<dossier>"] [-Detail]` (sortie réduite à une ligne `FICHIER` par fichier créé, ou `ECHEC` ; `-Detail` affiche tout), et `video.ps1 -Reglages`, `-Verifier`, `-InstallerOutils`, `-Enregistrer`.
 
 ## Pour l'auteur
 
