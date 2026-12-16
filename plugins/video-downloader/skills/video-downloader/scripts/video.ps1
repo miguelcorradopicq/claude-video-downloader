@@ -26,6 +26,8 @@
   Sortie : en cas de succès, seulement une ligne « FICHIER : [version](lien) » par fichier créé (lien file:/// déjà
   prêt vers le dossier du fichier, qui s'ouvre dans l'Explorateur) ; en cas d'échec, une ligne « ECHEC : <raison courte> ». Les avertissements utiles
   (ATTENTION, DENO MANQUANT) restent affichés. -Detail affiche tout (yt-dlp, ffmpeg, résolution, taille, dossier).
+  Après un succès, l'Explorateur (Finder sur Mac) s'ouvre avec le fichier sélectionné, sans attendre ; une fenêtre
+  déjà ouverte sur le dossier est réutilisée. Désactivable : -SansOuvrir, ou -Enregistrer -SansOuvrir.
 
   yt-dlp est mis à jour automatiquement une fois par semaine (winget ou Homebrew), au premier téléchargement.
 
@@ -55,6 +57,8 @@ param(
   [double]$LimiteMo = 0,
   [string]$Navigateur,     # navigateur dont on reprend la connexion : chrome, edge, firefox, safari, brave
   [switch]$SansNavigateur, # avec -Enregistrer : ne plus utiliser de navigateur par défaut
+  [switch]$SansOuvrir,     # ne pas ouvrir l'Explorateur sur le fichier (avec -Enregistrer : par défaut)
+  [switch]$Ouvrir,         # ouvrir l'Explorateur sur le fichier (avec -Enregistrer : par défaut)
   [int]$CrfPlancher = 28,  # seuil mesuré (VMAF, voir MAINTENANCE.md) : au-delà, la résolution inférieure est aussi bonne ou meilleure
   [int]$CrfPlafond = 18,   # qualité « transparente » : au-delà, inutile de dépenser des octets
   [switch]$Enregistrer,
@@ -79,13 +83,13 @@ $cheminReglages = Join-Path $maison '.video-downloader.json'
 $invariant = [Globalization.CultureInfo]::InvariantCulture
 
 # --- Réglages ---------------------------------------------------------------
-$cfg = [pscustomobject]@{ Dossier = (Join-Path $maison 'Downloads'); Mode = 'WhatsApp'; LimiteMo = 178; Navigateur = '' }
+$cfg = [pscustomobject]@{ Dossier = (Join-Path $maison 'Downloads'); Mode = 'WhatsApp'; LimiteMo = 178; Navigateur = ''; OuvrirExplorateur = $true }
 $existe = Test-Path -LiteralPath $cheminReglages
 if ($existe) {
   $lu = Get-Content -LiteralPath $cheminReglages -Raw -Encoding UTF8 | ConvertFrom-Json
   if ($lu.OutDir) { $cfg.Dossier = $lu.OutDir }        # ancien format
   if ($lu.TargetMiB) { $cfg.LimiteMo = $lu.TargetMiB }  # ancien format
-  foreach ($k in 'Dossier', 'Mode', 'LimiteMo', 'Navigateur') { if ($null -ne $lu.$k -and "$($lu.$k)" -ne '') { $cfg.$k = $lu.$k } }
+  foreach ($k in 'Dossier', 'Mode', 'LimiteMo', 'Navigateur', 'OuvrirExplorateur') { if ($null -ne $lu.$k -and "$($lu.$k)" -ne '') { $cfg.$k = $lu.$k } }
   if ($cfg.Mode -eq 'Both') { $cfg.Mode = 'LesDeux' }
 }
 function Show-Reglages {
@@ -94,6 +98,7 @@ function Show-Reglages {
   Write-Host ("  Mode       : {0}" -f $cfg.Mode)
   Write-Host ("  LimiteMo   : {0}" -f $cfg.LimiteMo)
   Write-Host ("  Navigateur : {0}" -f $(if ($cfg.Navigateur) { $cfg.Navigateur } else { '(aucun)' }))
+  Write-Host ("  OuvrirExplorateur : {0}" -f $(if ($cfg.OuvrirExplorateur) { 'oui' } else { 'non' }))
 }
 if ($Enregistrer) {
   if ($Dossier) { $cfg.Dossier = $Dossier }
@@ -101,6 +106,8 @@ if ($Enregistrer) {
   if ($LimiteMo -gt 0) { $cfg.LimiteMo = $LimiteMo }
   if ($Navigateur) { $cfg.Navigateur = $Navigateur }
   if ($SansNavigateur) { $cfg.Navigateur = '' }
+  if ($SansOuvrir) { $cfg.OuvrirExplorateur = $false }
+  if ($Ouvrir) { $cfg.OuvrirExplorateur = $true }
   New-Item -ItemType Directory -Force -Path $cfg.Dossier | Out-Null
   [IO.File]::WriteAllText($cheminReglages, ($cfg | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
   Write-Host 'REGLAGES enregistrés.'
@@ -199,6 +206,7 @@ if (-not $Dossier) { $Dossier = $cfg.Dossier }
 if (-not $Mode) { $Mode = $cfg.Mode }
 if ($LimiteMo -le 0) { $LimiteMo = @{ WhatsApp = [double]$cfg.LimiteMo; Discord = 9.5; Email = 13.5 }[$Pour] }
 if (-not $Navigateur -and -not $SansNavigateur) { $Navigateur = $cfg.Navigateur }
+$ouvrir = if ($SansOuvrir) { $false } elseif ($Ouvrir) { $true } else { [bool]$cfg.OuvrirExplorateur }
 
 function ConvertTo-Secondes([string]$t) {
   if ($t -notmatch '^\d+(:\d{1,2}){0,2}([.,]\d+)?$') { throw "Temps invalide : « $t ». Exemples : 80, 1:20, 1:02:03." }
@@ -272,6 +280,27 @@ function Show-Fichiers {
     Write-Detail "FICHIER LOCAL : $f"
     Write-Host "FICHIER : [$etiquette]($adresse)"
   }
+  if ($fichiersCrees.Count -and $ouvrir) { Show-DansExplorateur $fichiersCrees[0] }
+}
+# Montre le fichier sélectionné dans l'Explorateur (Finder sur Mac), sans attendre : jamais bloquant.
+# Windows : si une fenêtre est déjà ouverte sur ce dossier, on y sélectionne le fichier au lieu d'en ouvrir une autre
+# (plusieurs liens à la suite = une seule fenêtre).
+function Show-DansExplorateur([string]$f) {
+  try {
+    if ($surWindows) {
+      $dossierFichier = [IO.Path]::GetDirectoryName($f).TrimEnd('\')
+      $shell = New-Object -ComObject Shell.Application
+      foreach ($w in @($shell.Windows())) {
+        try { $p = $w.Document.Folder.Self.Path } catch { continue }
+        if ($p -and $p.TrimEnd('\') -eq $dossierFichier) {
+          $item = $w.Document.Folder.ParseName([IO.Path]::GetFileName($f))
+          if ($item) { $w.Document.SelectItem($item, 1 + 4 + 8 + 16); Write-Detail "EXPLORATEUR : fenêtre déjà ouverte, fichier sélectionné"; return }
+        }
+      }
+      Start-Process explorer.exe -ArgumentList "/select,`"$f`""
+      Write-Detail "EXPLORATEUR : ouvert sur le fichier"
+    } elseif ($surMac) { Start-Process open -ArgumentList @('-R', $f) }
+  } catch { Write-Detail "EXPLORATEUR : ouverture impossible ($($_.Exception.Message))" }
 }
 
 try {

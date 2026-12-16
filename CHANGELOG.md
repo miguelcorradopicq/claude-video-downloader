@@ -4,6 +4,8 @@ Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoiven
 
 ## 2026-12-16
 
+- **L'Explorateur s'ouvre tout seul sur la vidéo** : dès que la vidéo est prête, l'Explorateur de fichiers (Finder sur Mac) s'ouvre avec le fichier sélectionné, sans attendre Google Drive. Si une fenêtre est déjà ouverte sur ce dossier, le fichier y est sélectionné : plusieurs vidéos à la suite n'ouvrent pas plusieurs fenêtres. Pour le couper : « mets dans mes réglages de ne plus ouvrir l'explorateur ».
+
 - **Le lien ouvre le dossier de la vidéo dans l'Explorateur** : la réponse est un seul lien court (« WhatsApp », « Max » ou « MP3 ») ; un clic ouvre le dossier où la vidéo vient d'être enregistrée (Finder sur Mac). Remplace le lien de recherche Google Drive ajouté plus tôt le même jour.
 - **Un titre ou une page suffit** : sans lien direct vers la vidéo (titre, article, post LinkedIn, capture), Claude cherche lui-même le lien puis télécharge, en WhatsApp sauf si tu dis « max ».
 - Lien court qui ouvrait une recherche Google Drive (remplacé, voir plus haut).

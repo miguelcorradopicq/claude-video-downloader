@@ -30,10 +30,11 @@ Délai de la commande : 10 minutes. Plusieurs liens : un lancement par lien.
 | « par mail », « en pièce jointe » | `-Pour Email` |
 | « de 1:20 à 2:05 », « à partir de 3:10 » | `-Debut 1:20 -Fin 2:05` (l'un ou l'autre suffit) |
 | « mets-la dans <dossier> » | `-Dossier "<dossier>"` |
+| « n'ouvre pas l'explorateur » | `-SansOuvrir` |
 
 ## Réponse
 
-Si le script affiche une ou plusieurs lignes `FICHIER : [...](...)` : **recopie-les telles quelles, sans le mot `FICHIER`, une par ligne, et rien d'autre** (le lien ouvre le dossier de la vidéo dans l'Explorateur). Exemple de réponse complète :
+Si le script affiche une ou plusieurs lignes `FICHIER : [...](...)` : **recopie-les telles quelles, sans le mot `FICHIER`, une par ligne, et rien d'autre** (l'Explorateur s'ouvre déjà tout seul sur la vidéo ; le lien rouvre son dossier). Exemple de réponse complète :
 
 [WhatsApp](file:///C:/Users/nom/My%20Drive/Videos/Video%20Downloader)
 
