@@ -2,6 +2,10 @@
 
 Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoivent automatiquement au démarrage suivant de l'application Claude.
 
+## 2026-12-16
+
+- **Lien court qui ouvre la vidéo dans Google Drive** : si ton dossier est dans Google Drive, le lien s'appelle simplement « WhatsApp », « Max » ou « MP3 » et ouvre la recherche Drive sur ce fichier, depuis l'ordinateur comme depuis le téléphone. Compte environ une minute après le téléchargement pour que Drive le trouve. Hors de Drive, le lien ouvre le fichier sur l'ordinateur, avec le même nom court.
+
 ## 2026-12-15
 
 - **Réponse réduite au lien de la vidéo** : une fois la vidéo prête, Claude répond seulement avec un lien cliquable vers le fichier (un par fichier si tu demandes les deux versions), et non plus vers le dossier.

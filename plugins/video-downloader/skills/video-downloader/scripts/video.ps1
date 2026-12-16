@@ -23,8 +23,8 @@
   Extrait : -Debut 1:20 -Fin 2:05 (l'un ou l'autre suffit) coupe avant de préparer la version demandée.
   Texte : -Texte enregistre le texte des sous-titres (langue d'origine, sinon français, sinon anglais) dans un .txt.
 
-  Sortie : en cas de succès, seulement une ligne « FICHIER : [nom](file:///...) » par fichier créé (lien déjà
-  encodé, à recopier tel quel) ; en cas d'échec, une ligne « ECHEC : <raison courte> ». Les avertissements utiles
+  Sortie : en cas de succès, seulement une ligne « FICHIER : [version](lien) » par fichier créé (lien déjà
+  prêt, recherche Google Drive si le dossier est dans Drive, sinon file:///) ; en cas d'échec, une ligne « ECHEC : <raison courte> ». Les avertissements utiles
   (ATTENTION, DENO MANQUANT) restent affichés. -Detail affiche tout (yt-dlp, ffmpeg, résolution, taille, dossier).
 
   yt-dlp est mis à jour automatiquement une fois par semaine (winget ou Homebrew), au premier téléchargement.
@@ -246,7 +246,22 @@ function Get-RaisonEchec([string[]]$messages) {
   if ($err) { $e = ($err -replace '\s+', ' ' -replace '^.*?ERROR:\s*', '').Trim(); if ($e.Length -gt 160) { $e = $e.Substring(0, 160) + '…' }; return "aucune vidéo récupérée ($e)" }
   'aucune vidéo récupérée (relancer avec -Detail pour voir pourquoi)'
 }
-# Fin du script : une ligne « FICHIER : [nom](file:///...) » par fichier créé, que Claude recopie telle quelle.
+# Vrai si le chemin est dans Google Drive pour ordinateur (Windows : « My Drive » ; Mac : CloudStorage/GoogleDrive-…).
+function Test-DansDrive([string]$chemin) {
+  $chemin -match '[\\/](My Drive|Mon Drive|Mi unidad|Meine Ablage|Il mio Drive|Google Drive)([\\/]|$)' -or $chemin -match '[\\/]GoogleDrive-[^\\/]+[\\/]'
+}
+# Texte court du lien : la version du fichier (WhatsApp, Max, MP3…).
+function Get-Etiquette([string]$nom) {
+  $sansExt = [IO.Path]::GetFileNameWithoutExtension($nom)
+  switch ([IO.Path]::GetExtension($nom).ToLower()) {
+    '.mp3' { 'MP3'; return }
+    '.txt' { 'Texte'; return }
+  }
+  if ($sansExt -match ' - (Max|WhatsApp|Discord|Email)$') { $Matches[1] } else { 'Vidéo' }
+}
+# Fin du script : une ligne « FICHIER : [version](lien) » par fichier créé, que Claude recopie telle quelle.
+# Dans Google Drive : recherche Drive sur l'identifiant de la vidéo (entre crochets dans le nom) et la version ;
+# ailleurs : lien file:/// vers le fichier.
 $fichiersCrees = New-Object System.Collections.Generic.List[string]
 function Add-Fichier([string]$chemin) { $fichiersCrees.Add((Resolve-Path -LiteralPath $chemin).ProviderPath) }
 function Show-Fichiers {
@@ -255,8 +270,23 @@ function Show-Fichiers {
     Write-Host "LIEN     : [$d]($(ConvertTo-LienFichier $d))"
   }
   foreach ($f in $fichiersCrees) {
-    $nom = [IO.Path]::GetFileName($f).Replace('[', '\[').Replace(']', '\]')
-    Write-Host "FICHIER : [$nom]($(ConvertTo-LienFichier $f))"
+    $nom = [IO.Path]::GetFileName($f)
+    $etiquette = Get-Etiquette $nom
+    if (Test-DansDrive $f) {
+      $sansExt = [IO.Path]::GetFileNameWithoutExtension($nom)
+      $cles = [regex]::Matches($sansExt, '\[([^\[\]]+)\]')
+      # title:"…" cherche une suite de mots dans le nom : un seul fichier, même quand plusieurs versions existent.
+      # Deux mots libres (« id WhatsApp ») ne marchent pas : Drive mélange alors la recherche dans le contenu.
+      if ($cles.Count) {
+        $cle = $cles[$cles.Count - 1]
+        $fin = $sansExt.Substring($cle.Index + $cle.Length)          # « - WhatsApp », ou rien pour le MP3 et le texte
+        $q = if ($fin) { "$($cle.Groups[1].Value)]$fin" } else { "$($cle.Groups[1].Value)]$([IO.Path]::GetExtension($nom))" }
+      } else { $q = $sansExt }
+      $q = 'title:"' + $q.Replace('"', '') + '"'
+      $adresse = 'https://drive.google.com/drive/search?q=' + [Uri]::EscapeDataString($q).Replace('(', '%28').Replace(')', '%29')
+    } else { $adresse = ConvertTo-LienFichier $f }
+    Write-Detail "FICHIER LOCAL : $f"
+    Write-Host "FICHIER : [$etiquette]($adresse)"
   }
 }
 

@@ -23,6 +23,8 @@
 
 ## Autres cas
 
+- « Le lien ne trouve rien » : quand le dossier est dans Google Drive, le lien est une recherche Drive sur le nom du fichier. Drive met environ une minute après la synchronisation pour le trouver : dis de réessayer un peu plus tard. Hors de Drive, le lien ouvre le fichier sur l'ordinateur.
+
 - Garde le lien tel quel : le script nettoie déjà les paramètres de partage LinkedIn et résout les liens courts `lnkd.in`.
 - Capture d'écran sans lien : retrouve le post (recherche web sur l'auteur et le texte), dis quelle source tu as utilisée, puis télécharge-le. Si tu ne le trouves pas, demande le lien (« ··· » puis « Copier le lien »).
 - Autre limite de taille précise (« moins de 50 Mo ») → `-LimiteMo 50`.

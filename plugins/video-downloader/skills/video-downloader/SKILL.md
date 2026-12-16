@@ -31,7 +31,9 @@ Délai de la commande : 10 minutes. Plusieurs liens : un lancement par lien.
 
 ## Réponse
 
-Si le script affiche une ou plusieurs lignes `FICHIER : [...](file:///...)` : **recopie-les telles quelles, sans le mot `FICHIER`, une par ligne, et rien d'autre.**
+Si le script affiche une ou plusieurs lignes `FICHIER : [...](...)` : **recopie-les telles quelles, sans le mot `FICHIER`, une par ligne, et rien d'autre.** Exemple de réponse complète :
+
+[WhatsApp](https://drive.google.com/drive/search?q=title%3A%22aZbQfCeoOKE%5D%20-%20WhatsApp%22)
 
 Si une ligne `ATTENTION` ou `DENO MANQUANT` apparaît aussi, ajoute-la en une phrase.
 
