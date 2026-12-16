@@ -4,11 +4,13 @@ Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoiven
 
 ## 2026-12-16
 
-- **Lien court qui ouvre la vidéo dans Google Drive** : si ton dossier est dans Google Drive, le lien s'appelle simplement « WhatsApp », « Max » ou « MP3 » et ouvre la recherche Drive sur ce fichier, depuis l'ordinateur comme depuis le téléphone. Compte environ une minute après le téléchargement pour que Drive le trouve. Hors de Drive, le lien ouvre le fichier sur l'ordinateur, avec le même nom court.
+- **Le lien ouvre le dossier de la vidéo dans l'Explorateur** : la réponse est un seul lien court (« WhatsApp », « Max » ou « MP3 ») ; un clic ouvre le dossier où la vidéo vient d'être enregistrée (Finder sur Mac). Remplace le lien de recherche Google Drive ajouté plus tôt le même jour.
+- **Un titre ou une page suffit** : sans lien direct vers la vidéo (titre, article, post LinkedIn, capture), Claude cherche lui-même le lien puis télécharge, en WhatsApp sauf si tu dis « max ».
+- Lien court qui ouvrait une recherche Google Drive (remplacé, voir plus haut).
 
 ## 2026-12-15
 
-- **Réponse réduite au lien de la vidéo** : une fois la vidéo prête, Claude répond seulement avec un lien cliquable vers le fichier (un par fichier si tu demandes les deux versions), et non plus vers le dossier.
+- **Réponse réduite au lien de la vidéo** : une fois la vidéo prête, Claude répond seulement avec un lien cliquable (un par fichier si tu demandes les deux versions).
 - **Plus rapide et plus économique** : pour un téléchargement, Claude passe tout seul sur le modèle Haiku en effort bas, ce qui suffit pour lancer l'outil.
 - En cas d'échec, une seule phrase claire (par exemple « post réservé aux membres, connexion navigateur nécessaire ») au lieu d'un message technique.
 

@@ -1,8 +1,8 @@
 ---
 name: video-downloader
-description: Télécharge une vidéo à partir d'un lien (YouTube, YouTube Shorts, LinkedIn, Facebook, Instagram, TikTok, X/Twitter, Vimeo et la plupart des sites gérés par yt-dlp) et la prépare pour WhatsApp, Discord ou un e-mail (meilleure qualité sous la limite), en qualité maximale, en MP3 (son seul) ou en extrait ; récupère aussi le texte d'une vidéo pour la résumer ou la transcrire. À utiliser dès que l'utilisateur colle un lien vidéo, même sans rien d'autre, ou dit « télécharge cette vidéo », « pour WhatsApp », « pour Discord », « par mail », « en max », « les deux », « en mp3 », « juste le son », « de 1:20 à 2:05 », « résume cette vidéo », « donne-moi le texte », « transcription », ou envoie une capture d'un post vidéo en demandant de la récupérer.
+description: Télécharge une vidéo à partir d'un lien (YouTube, YouTube Shorts, LinkedIn, Facebook, Instagram, TikTok, X/Twitter, Vimeo et la plupart des sites gérés par yt-dlp) et la prépare pour WhatsApp, Discord ou un e-mail (meilleure qualité sous la limite), en qualité maximale, en MP3 (son seul) ou en extrait ; récupère aussi le texte d'une vidéo pour la résumer ou la transcrire. À utiliser dès que l'utilisateur colle un lien vidéo, un lien vers une page ou un post qui contient une vidéo, ou le titre d'une vidéo, même sans rien d'autre, ou dit « télécharge cette vidéo », « pour WhatsApp », « pour Discord », « par mail », « en max », « les deux », « en mp3 », « juste le son », « de 1:20 à 2:05 », « résume cette vidéo », « donne-moi le texte », « transcription », ou envoie une capture d'un post vidéo en demandant de la récupérer.
 argument-hint: <lien de la vidéo> [whatsapp | discord | mail | max | les deux | mp3 | de 1:20 à 2:05 | résume | texte]
-allowed-tools: PowerShell(powershell *) PowerShell(pwsh *) Bash(powershell *) Bash(pwsh *)
+allowed-tools: PowerShell(powershell *) PowerShell(pwsh *) Bash(powershell *) Bash(pwsh *) WebSearch WebFetch
 model: haiku
 effort: low
 ---
@@ -16,11 +16,13 @@ Lance cette commande, sans rien modifier d'autre que `<LIEN>` et les options, sa
 
 Délai de la commande : 10 minutes. Plusieurs liens : un lancement par lien.
 
+**Pas de lien direct vers la vidéo** (titre d'une vidéo, page ou article qui en parle, post LinkedIn décrit, capture d'écran) : trouve toi-même le lien de la vidéo (recherche web sur le titre, l'auteur ou le texte, ou lecture de la page), puis lance le téléchargement sans poser de question. Ne demande le lien que si tu ne trouves rien.
+
 ## Options
 
 | L'utilisateur dit | Options |
 |---|---|
-| seulement un lien, ou « whatsapp » | aucune |
+| seulement un lien ou un titre, ou « whatsapp » | aucune (WhatsApp) |
 | « max », « qualité max », « original » | `-Mode Max` |
 | « max et whatsapp », « les deux » | `-Mode LesDeux` |
 | « mp3 », « juste le son », « l'audio » | `-Mode Audio` |
@@ -31,9 +33,9 @@ Délai de la commande : 10 minutes. Plusieurs liens : un lancement par lien.
 
 ## Réponse
 
-Si le script affiche une ou plusieurs lignes `FICHIER : [...](...)` : **recopie-les telles quelles, sans le mot `FICHIER`, une par ligne, et rien d'autre.** Exemple de réponse complète :
+Si le script affiche une ou plusieurs lignes `FICHIER : [...](...)` : **recopie-les telles quelles, sans le mot `FICHIER`, une par ligne, et rien d'autre** (le lien ouvre le dossier de la vidéo dans l'Explorateur). Exemple de réponse complète :
 
-[WhatsApp](https://drive.google.com/drive/search?q=title%3A%22aZbQfCeoOKE%5D%20-%20WhatsApp%22)
+[WhatsApp](file:///C:/Users/nom/My%20Drive/Videos/Video%20Downloader)
 
 Si une ligne `ATTENTION` ou `DENO MANQUANT` apparaît aussi, ajoute-la en une phrase.
 

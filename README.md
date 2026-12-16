@@ -121,7 +121,7 @@ plugins/video-downloader/
   skills/signaler/SKILL.md             signalement de problèmes et d'idées
 ```
 
-Le script peut aussi être lancé seul, sans Claude : `video.ps1 "<lien>" [-Mode WhatsApp|Max|LesDeux|Audio] [-Pour WhatsApp|Discord|Email] [-Debut 1:20] [-Fin 2:05] [-Texte] [-Dossier "<dossier>"] [-Detail]` (sortie réduite à une ligne `FICHIER` par fichier créé, avec un lien de recherche Google Drive si le dossier est dans Drive, ou `ECHEC` ; `-Detail` affiche tout), et `video.ps1 -Reglages`, `-Verifier`, `-InstallerOutils`, `-Enregistrer`.
+Le script peut aussi être lancé seul, sans Claude : `video.ps1 "<lien>" [-Mode WhatsApp|Max|LesDeux|Audio] [-Pour WhatsApp|Discord|Email] [-Debut 1:20] [-Fin 2:05] [-Texte] [-Dossier "<dossier>"] [-Detail]` (sortie réduite à une ligne `FICHIER` par fichier créé, avec un lien `file:///` vers le dossier du fichier, ou `ECHEC` ; `-Detail` affiche tout), et `video.ps1 -Reglages`, `-Verifier`, `-InstallerOutils`, `-Enregistrer`.
 
 ## Pour l'auteur
 
