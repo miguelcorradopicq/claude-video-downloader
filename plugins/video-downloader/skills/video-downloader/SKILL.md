@@ -34,9 +34,9 @@ Délai de la commande : 10 minutes. Plusieurs liens : un lancement par lien.
 
 ## Réponse
 
-Si le script affiche une ou plusieurs lignes `FICHIER : [...](...)` : **recopie-les telles quelles, sans le mot `FICHIER`, une par ligne, et rien d'autre** (l'Explorateur s'ouvre déjà tout seul sur la vidéo ; le lien rouvre son dossier). Exemple de réponse complète :
+Si le script affiche une ligne qui commence par `OK :` : **recopie cette ligne, rien d'autre.** L'Explorateur s'ouvre déjà tout seul sur la vidéo. Exemple de réponse complète :
 
-[WhatsApp](file:///C:/Users/nom/My%20Drive/Videos/Video%20Downloader)
+OK : WhatsApp
 
 Si une ligne `ATTENTION` ou `DENO MANQUANT` apparaît aussi, ajoute-la en une phrase.
 

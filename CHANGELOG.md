@@ -2,6 +2,11 @@
 
 Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoivent automatiquement au démarrage suivant de l'application Claude.
 
+## 2026-12-17
+
+- **Plus de lien dans la réponse** : Claude répond juste « OK : WhatsApp » (ou « OK : Max », « OK : Max + WhatsApp », « OK : MP3 », « OK : extrait WhatsApp »). L'Explorateur s'ouvre déjà sur la vidéo ; le lien faisait apparaître un message d'erreur dans l'application Claude. Si l'Explorateur ne s'ouvre pas, la réponse donne le dossier en texte.
+- La vidéo reste mieux sélectionnée dans l'Explorateur juste après le téléchargement.
+
 ## 2026-12-16
 
 - **L'Explorateur s'ouvre tout seul sur la vidéo** : dès que la vidéo est prête, l'Explorateur de fichiers (Finder sur Mac) s'ouvre avec le fichier sélectionné, sans attendre Google Drive. Si une fenêtre est déjà ouverte sur ce dossier, le fichier y est sélectionné : plusieurs vidéos à la suite n'ouvrent pas plusieurs fenêtres. Pour le couper : « mets dans mes réglages de ne plus ouvrir l'explorateur ».

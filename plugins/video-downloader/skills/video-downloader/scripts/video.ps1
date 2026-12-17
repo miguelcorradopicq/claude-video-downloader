@@ -23,8 +23,8 @@
   Extrait : -Debut 1:20 -Fin 2:05 (l'un ou l'autre suffit) coupe avant de préparer la version demandée.
   Texte : -Texte enregistre le texte des sous-titres (langue d'origine, sinon français, sinon anglais) dans un .txt.
 
-  Sortie : en cas de succès, seulement une ligne « FICHIER : [version](lien) » par fichier créé (lien file:/// déjà
-  prêt vers le dossier du fichier, qui s'ouvre dans l'Explorateur) ; en cas d'échec, une ligne « ECHEC : <raison courte> ». Les avertissements utiles
+  Sortie : en cas de succès, une seule ligne « OK : <versions> » (par exemple « OK : Max + WhatsApp »), sans lien ;
+  si l'Explorateur ne s'ouvre pas, « OK : <versions>, dans <dossier> ». En cas d'échec, une ligne « ECHEC : <raison courte> ». Les avertissements utiles
   (ATTENTION, DENO MANQUANT) restent affichés. -Detail affiche tout (yt-dlp, ffmpeg, résolution, taille, dossier).
   Après un succès, l'Explorateur (Finder sur Mac) s'ouvre avec le fichier sélectionné, sans attendre ; une fenêtre
   déjà ouverte sur le dossier est réutilisée. Désactivable : -SansOuvrir, ou -Enregistrer -SansOuvrir.
@@ -233,14 +233,6 @@ $ffmpeg = (Get-Command ffmpeg).Source
 $ffprobe = (Get-Command ffprobe).Source
 $travail = Join-Path ([IO.Path]::GetTempPath()) ('video-downloader-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $travail, $Dossier | Out-Null
-# Lien file:/// vers un chemin : chaque morceau est encodé (espaces, accents, emojis, parenthèses, #, %).
-function ConvertTo-LienFichier([string]$chemin) {
-  $morceaux = $chemin.Replace('\', '/').Split('/') | ForEach-Object {
-    if ($_ -match '^[A-Za-z]:$') { $_ } else { [Uri]::EscapeDataString($_).Replace('(', '%28').Replace(')', '%29').Replace("'", '%27').Replace('!', '%21').Replace('*', '%2A') }
-  }
-  $adresse = $morceaux -join '/'
-  if ($adresse.StartsWith('/')) { "file://$adresse" } else { "file:///$adresse" }
-}
 # Raison courte d'un échec de yt-dlp, lisible en une ligne (le détail complet : -Detail).
 function Get-RaisonEchec([string[]]$messages) {
   $err = ($messages | Where-Object { $_ -match 'ERROR' }) -join ' '
@@ -254,7 +246,7 @@ function Get-RaisonEchec([string[]]$messages) {
   if ($err) { $e = ($err -replace '\s+', ' ' -replace '^.*?ERROR:\s*', '').Trim(); if ($e.Length -gt 160) { $e = $e.Substring(0, 160) + '…' }; return "aucune vidéo récupérée ($e)" }
   'aucune vidéo récupérée (relancer avec -Detail pour voir pourquoi)'
 }
-# Texte court du lien : la version du fichier (WhatsApp, Max, MP3…).
+# Nom court de la version d'un fichier (WhatsApp, Max, MP3…), pour la ligne OK.
 function Get-Etiquette([string]$nom) {
   $sansExt = [IO.Path]::GetFileNameWithoutExtension($nom)
   switch ([IO.Path]::GetExtension($nom).ToLower()) {
@@ -263,44 +255,55 @@ function Get-Etiquette([string]$nom) {
   }
   if ($sansExt -match ' - (Max|WhatsApp|Discord|Email)$') { $Matches[1] } else { 'Vidéo' }
 }
-# Fin du script : une ligne « FICHIER : [version](lien) » par fichier créé, que Claude recopie telle quelle.
-# Le lien file:/// mène au dossier où se trouve le fichier.
+# Fin du script : une seule ligne « OK : <versions> », que Claude recopie telle quelle (pas de lien : l'application
+# Claude refuse d'ouvrir un file:/// hors des dossiers de la session, et l'Explorateur montre déjà le fichier).
+# Si l'Explorateur ne s'ouvre pas, le dossier est ajouté en texte simple.
 $fichiersCrees = New-Object System.Collections.Generic.List[string]
 function Add-Fichier([string]$chemin) { $fichiersCrees.Add((Resolve-Path -LiteralPath $chemin).ProviderPath) }
 function Show-Fichiers {
-  if ($Detail) {
-    $d = (Resolve-Path -LiteralPath $Dossier).ProviderPath
-    Write-Host "LIEN     : [$d]($(ConvertTo-LienFichier $d))"
-  }
-  foreach ($f in $fichiersCrees) {
-    $etiquette = Get-Etiquette ([IO.Path]::GetFileName($f))
-    # Le lien mène au dossier du fichier : un clic l'ouvre dans l'Explorateur (Finder sur Mac).
-    # Un lien vers le fichier lui-même lancerait la lecture de la vidéo au lieu de montrer où elle est.
-    $adresse = ConvertTo-LienFichier ([IO.Path]::GetDirectoryName($f))
-    Write-Detail "FICHIER LOCAL : $f"
-    Write-Host "FICHIER : [$etiquette]($adresse)"
-  }
-  if ($fichiersCrees.Count -and $ouvrir) { Show-DansExplorateur $fichiersCrees[0] }
+  if (-not $fichiersCrees.Count) { return }
+  foreach ($f in $fichiersCrees) { Write-Detail "FICHIER LOCAL : $f" }
+  $versions = ($fichiersCrees | ForEach-Object { Get-Etiquette ([IO.Path]::GetFileName($_)) }) -join ' + '
+  if ($extrait) { $versions = "extrait $versions" }
+  $montre = $ouvrir -and (Show-DansExplorateur $fichiersCrees[0])
+  if ($montre) { Write-Host "OK : $versions" }
+  else { Write-Host "OK : $versions, dans $([IO.Path]::GetDirectoryName($fichiersCrees[0]))" }
 }
 # Montre le fichier sélectionné dans l'Explorateur (Finder sur Mac), sans attendre : jamais bloquant.
 # Windows : si une fenêtre est déjà ouverte sur ce dossier, on y sélectionne le fichier au lieu d'en ouvrir une autre
 # (plusieurs liens à la suite = une seule fenêtre).
+# Renvoie $true si une fenêtre montre le fichier, $false sinon (Linux, erreur).
 function Show-DansExplorateur([string]$f) {
   try {
     if ($surWindows) {
       $dossierFichier = [IO.Path]::GetDirectoryName($f).TrimEnd('\')
       $shell = New-Object -ComObject Shell.Application
-      foreach ($w in @($shell.Windows())) {
-        try { $p = $w.Document.Folder.Self.Path } catch { continue }
-        if ($p -and $p.TrimEnd('\') -eq $dossierFichier) {
-          $item = $w.Document.Folder.ParseName([IO.Path]::GetFileName($f))
-          if ($item) { $w.Document.SelectItem($item, 1 + 4 + 8 + 16); Write-Detail "EXPLORATEUR : fenêtre déjà ouverte, fichier sélectionné"; return }
+      # Sélectionne le fichier dans une fenêtre déjà ouverte sur son dossier ; $false s'il n'y en a pas.
+      $selectionner = {
+        foreach ($w in @($shell.Windows())) {
+          try { $p = $w.Document.Folder.Self.Path } catch { continue }
+          if ($p -and $p.TrimEnd('\') -eq $dossierFichier) {
+            $item = $w.Document.Folder.ParseName([IO.Path]::GetFileName($f))
+            if ($item) { $w.Document.SelectItem($item, 1 + 4 + 8 + 16); return $true }
+          }
         }
+        $false
+      }
+      if (& $selectionner) {
+        # La fenêtre se rafraîchit parfois juste après (fichier remplacé) et perd la sélection : on la refait une fois.
+        Start-Sleep -Milliseconds 800; $null = & $selectionner
+        Write-Detail "EXPLORATEUR : fenêtre déjà ouverte, fichier sélectionné"; return $true
       }
       Start-Process explorer.exe -ArgumentList "/select,`"$f`""
+      # /select perd parfois la sélection quand le fichier vient d'être créé : on la refait dès que la fenêtre
+      # existe (au plus 3 s d'attente, sans jamais attendre la fermeture de la fenêtre).
+      for ($i = 0; $i -lt 15; $i++) { Start-Sleep -Milliseconds 200; if (& $selectionner) { break } }
       Write-Detail "EXPLORATEUR : ouvert sur le fichier"
-    } elseif ($surMac) { Start-Process open -ArgumentList @('-R', $f) }
+      return $true
+    }
+    if ($surMac) { Start-Process open -ArgumentList @('-R', $f); return $true }
   } catch { Write-Detail "EXPLORATEUR : ouverture impossible ($($_.Exception.Message))" }
+  $false
 }
 
 try {

@@ -1,6 +1,6 @@
 # Téléchargeur de vidéos : cas particuliers
 
-À lire seulement quand le cas simple (lien → lignes `FICHIER`) ne suffit pas. Réponds toujours en français, en une ou deux phrases courtes. Ne refais jamais les commandes yt-dlp ou ffmpeg à la main : tout passe par le script.
+À lire seulement quand le cas simple (lien → ligne `OK`) ne suffit pas. Réponds toujours en français, en une ou deux phrases courtes. Ne refais jamais les commandes yt-dlp ou ffmpeg à la main : tout passe par le script.
 
 ## Échecs (ligne `ECHEC : <raison>`)
 
@@ -17,8 +17,8 @@
 
 ## Texte, résumé, transcription
 
-- « donne-moi le texte », « transcription », « sous-titres » → `-Texte`. Le texte est enregistré en `.txt` ; réponds avec la ligne `FICHIER`, comme pour une vidéo.
-- « résume cette vidéo », « de quoi ça parle » → `-Texte -Dossier "<dossier temporaire>"` (Windows : `%TEMP%\video-downloader-textes` ; Mac : `$TMPDIR/video-downloader-textes`). Lis le fichier `.txt` de ce dossier, résume en français (idées principales en quelques puces, puis la conclusion), puis supprime le fichier. Ne télécharge pas la vidéo, sauf si l'utilisateur la demande aussi.
+- « donne-moi le texte », « transcription », « sous-titres » → `-Texte`. Le texte est enregistré en `.txt` ; réponds avec la ligne `OK`, comme pour une vidéo.
+- « résume cette vidéo », « de quoi ça parle » → `-Texte -SansOuvrir -Dossier "<dossier temporaire>"` (Windows : `%TEMP%\video-downloader-textes` ; Mac : `$TMPDIR/video-downloader-textes`). Lis le fichier `.txt` de ce dossier, résume en français (idées principales en quelques puces, puis la conclusion), puis supprime le fichier. Ne télécharge pas la vidéo, sauf si l'utilisateur la demande aussi.
 - Le texte vient des sous-titres de la vidéo, de la langue d'origine en priorité.
 
 ## Autres cas
