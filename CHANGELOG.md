@@ -8,6 +8,8 @@ Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoiven
 
 - **Plus de lien dans la réponse** : Claude répond juste « OK : WhatsApp » (ou « OK : Max », « OK : Max + WhatsApp », « OK : MP3 », « OK : extrait WhatsApp »). L'Explorateur s'ouvre déjà sur la vidéo ; le lien faisait apparaître un message d'erreur dans l'application Claude. Si l'Explorateur ne s'ouvre pas, la réponse donne le dossier en texte.
 - La vidéo reste mieux sélectionnée dans l'Explorateur juste après le téléchargement.
+- **Sélection fiable même en retéléchargeant** : quand tu retélécharges une vidéo déjà présente dans un dossier Google Drive, l'Explorateur garde bien la vidéo sélectionnée (avant, la sélection se perdait au rafraîchissement du dossier).
+- Quand tu donnes un titre sans lien, Claude essaie plusieurs recherches et vérifie que la vidéo correspond avant de la télécharger ; sinon il demande le lien.
 
 ## 2026-12-16
 

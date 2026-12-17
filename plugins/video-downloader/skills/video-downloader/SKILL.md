@@ -16,7 +16,7 @@ Lance cette commande, sans rien modifier d'autre que `<LIEN>` et les options, sa
 
 Délai de la commande : 10 minutes. Plusieurs liens : un lancement par lien.
 
-**Pas de lien direct vers la vidéo** (titre d'une vidéo, page ou article qui en parle, post LinkedIn décrit, capture d'écran) : trouve toi-même le lien de la vidéo (recherche web sur le titre, l'auteur ou le texte, ou lecture de la page), puis lance le téléchargement sans poser de question. Ne demande le lien que si tu ne trouves rien.
+**Pas de lien direct vers la vidéo** (titre d'une vidéo, page ou article qui en parle, post LinkedIn décrit, capture d'écran) : trouve toi-même le lien (recherche web, en essayant deux ou trois formulations — avec « youtube », avec l'auteur, le titre entre guillemets — ou lecture de la page), vérifie que le résultat correspond bien (même titre, même auteur), puis télécharge sans poser de question. Si après deux ou trois essais tu n'as pas de résultat sûr, demande le lien plutôt que de télécharger une vidéo au hasard (« ··· » puis « Copier le lien »).
 
 ## Options
 

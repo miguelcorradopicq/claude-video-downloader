@@ -277,28 +277,33 @@ function Show-DansExplorateur([string]$f) {
   try {
     if ($surWindows) {
       $dossierFichier = [IO.Path]::GetDirectoryName($f).TrimEnd('\')
+      $nom = [IO.Path]::GetFileName($f)
       $shell = New-Object -ComObject Shell.Application
-      # Sélectionne le fichier dans une fenêtre déjà ouverte sur son dossier ; $false s'il n'y en a pas.
-      $selectionner = {
+      # Cherche une fenêtre déjà ouverte sur le dossier, y sélectionne le fichier (ParseName refait à chaque fois,
+      # pour viser la bonne entrée même après un rafraîchissement) et renvoie : $true si le fichier est bien
+      # sélectionné après coup, $false si la fenêtre existe mais pas la sélection, $null si aucune fenêtre.
+      $viser = {
         foreach ($w in @($shell.Windows())) {
           try { $p = $w.Document.Folder.Self.Path } catch { continue }
           if ($p -and $p.TrimEnd('\') -eq $dossierFichier) {
-            $item = $w.Document.Folder.ParseName([IO.Path]::GetFileName($f))
-            if ($item) { $w.Document.SelectItem($item, 1 + 4 + 8 + 16); return $true }
+            $item = $w.Document.Folder.ParseName($nom)
+            if ($item) { $w.Document.SelectItem($item, 1 + 4 + 8 + 16) }
+            $sel = @($w.Document.SelectedItems() | ForEach-Object { $_.Name })
+            return ($sel -contains $nom)
           }
         }
-        $false
+        $null
       }
-      if (& $selectionner) {
-        # La fenêtre se rafraîchit parfois juste après (fichier remplacé) et perd la sélection : on la refait une fois.
-        Start-Sleep -Milliseconds 800; $null = & $selectionner
-        Write-Detail "EXPLORATEUR : fenêtre déjà ouverte, fichier sélectionné"; return $true
+      if ($null -eq (& $viser)) { Start-Process explorer.exe -ArgumentList "/select,`"$f`"" }
+      # La vue se rafraîchit parfois après coup (dossier Google Drive surtout, ou fichier remplacé) et perd la
+      # sélection : on la refait jusqu'à ce qu'elle tienne (3 contrôles d'affilée), au plus ~6 s, sans jamais
+      # attendre la fermeture de la fenêtre.
+      $stable = 0
+      for ($i = 0; $i -lt 20 -and $stable -lt 3; $i++) {
+        Start-Sleep -Milliseconds 300
+        if ((& $viser) -eq $true) { $stable++ } else { $stable = 0 }
       }
-      Start-Process explorer.exe -ArgumentList "/select,`"$f`""
-      # /select perd parfois la sélection quand le fichier vient d'être créé : on la refait dès que la fenêtre
-      # existe (au plus 3 s d'attente, sans jamais attendre la fermeture de la fenêtre).
-      for ($i = 0; $i -lt 15; $i++) { Start-Sleep -Milliseconds 200; if (& $selectionner) { break } }
-      Write-Detail "EXPLORATEUR : ouvert sur le fichier"
+      Write-Detail "EXPLORATEUR : fichier sélectionné (stable=$stable)"
       return $true
     }
     if ($surMac) { Start-Process open -ArgumentList @('-R', $f); return $true }
