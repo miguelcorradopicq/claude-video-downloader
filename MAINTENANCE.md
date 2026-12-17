@@ -20,7 +20,7 @@ Ce fichier sert à reprendre le projet dans n'importe quelle session Claude Code
 
 ## Comment l'outil choisit la version WhatsApp
 
-- Limite WhatsApp : 180 Mo, comptée comme Windows l'affiche (Mio). Un fichier de 178,76 Mo est passé lors d'un test ; la cible est donc 178 Mo.
+- Limite WhatsApp : 180 Mo, comptée comme Windows l'affiche (Mio). Réglage `LimiteMo` par défaut porté de 178 à 180 le 2026-12-17 à la demande de Miguel (la cible était 178 après qu'un fichier de 178,76 Mo est passé en test ; 180 remplit toute la limite, donc moins de marge — si WhatsApp refuse un fichier tout près de 180, revenir à 178).
 - Vidéo déjà en H.264/AAC sous la limite : copie sans réencodage.
 - Sinon : trois extraits de 15 s encodés en CRF 28 à chaque hauteur (1080, 720, 540, 480, 360), on garde la plus haute qui tient ; encodage final libx264 en deux passes au plus petit du budget et du débit d'un CRF 18. Le résultat d'un encodage 2 passes dépasse d'environ 1,3 % le calcul, d'où la marge de 0,985.
 - Mesures : au même débit, le 720p bat le 540p (SSIM 0,996 contre 0,983 sur une conférence filmée).

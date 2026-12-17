@@ -13,7 +13,7 @@
     2. Sinon, le script MESURE la vidéo : trois extraits de 15 s encodés en CRF 28 à chaque hauteur
        (1080, 720, 540, 480, 360 sur le petit côté) ; il garde la plus haute qui tient.
     3. Encodage final en 2 passes au plus petit de (budget, débit d'un CRF 18).
-    Limites : WhatsApp 178 Mo (réglage LimiteMo), Discord 9,5 Mo, e-mail 13,5 Mo (Gmail 25 Mo et Outlook 20 Mo,
+    Limites : WhatsApp 180 Mo (réglage LimiteMo), Discord 9,5 Mo, e-mail 13,5 Mo (Gmail 25 Mo et Outlook 20 Mo,
     encodage de la pièce jointe compris). -LimiteMo force une autre limite.
   Version Max : le meilleur fichier fourni par le site, sans réencodage.
   LesDeux : la version Max et la version légère.
@@ -83,7 +83,7 @@ $cheminReglages = Join-Path $maison '.video-downloader.json'
 $invariant = [Globalization.CultureInfo]::InvariantCulture
 
 # --- Réglages ---------------------------------------------------------------
-$cfg = [pscustomobject]@{ Dossier = (Join-Path $maison 'Downloads'); Mode = 'WhatsApp'; LimiteMo = 178; Navigateur = ''; OuvrirExplorateur = $true }
+$cfg = [pscustomobject]@{ Dossier = (Join-Path $maison 'Downloads'); Mode = 'WhatsApp'; LimiteMo = 180; Navigateur = ''; OuvrirExplorateur = $true }
 $existe = Test-Path -LiteralPath $cheminReglages
 if ($existe) {
   $lu = Get-Content -LiteralPath $cheminReglages -Raw -Encoding UTF8 | ConvertFrom-Json

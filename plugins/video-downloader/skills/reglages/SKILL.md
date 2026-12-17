@@ -14,7 +14,7 @@ Script : `${CLAUDE_SKILL_DIR}/../video-downloader/scripts/video.ps1` (Windows : 
 2. Applique ce que l'utilisateur demande avec `-Enregistrer` et seulement les options concernées :
    - `-Dossier "<chemin>"` : dossier d'enregistrement (le script le crée s'il n'existe pas) ;
    - `-Mode WhatsApp`, `-Mode Max`, `-Mode LesDeux` ou `-Mode Audio` (MP3) : version faite quand l'utilisateur ne précise rien ;
-   - `-LimiteMo <nombre>` : limite de taille de la version WhatsApp (178 par défaut, pour la limite de 180 Mo de WhatsApp) ;
+   - `-LimiteMo <nombre>` : limite de taille de la version WhatsApp (180 par défaut, la limite de WhatsApp) ;
    - `-Navigateur chrome|edge|firefox|safari|brave` : reprendre la connexion de ce navigateur pour les posts réservés aux membres ; `-SansNavigateur` pour l'enlever ;
    - `-SansOuvrir` : ne plus ouvrir l'Explorateur (Finder sur Mac) sur la vidéo après le téléchargement ; `-Ouvrir` pour le remettre (activé par défaut).
 3. Montre les nouvelles valeurs en une ou deux lignes.

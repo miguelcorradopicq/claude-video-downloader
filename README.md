@@ -92,7 +92,7 @@ Ils sont enregistrés dans le fichier `.video-downloader.json` de ton dossier pe
 |---|---|---|
 | Dossier | où enregistrer les vidéos | Téléchargements |
 | Mode | WhatsApp, Max ou LesDeux | WhatsApp |
-| LimiteMo | taille maximale de la version WhatsApp | 178 (limite WhatsApp : 180 Mo) |
+| LimiteMo | taille maximale de la version WhatsApp | 180 (limite WhatsApp) |
 | Navigateur | connexion à réutiliser pour les posts réservés aux membres | aucun |
 
 Change-les en le demandant à Claude ou avec `/video-downloader:reglages`.

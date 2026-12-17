@@ -4,6 +4,8 @@ Chaque envoi sur GitHub est une nouvelle version : les utilisateurs la reçoiven
 
 ## 2026-12-17
 
+- **Limite WhatsApp portée à 180 Mo** (au lieu de 178) : la version WhatsApp peut remplir toute la limite de WhatsApp. Une vidéo simple n'est toujours pas gonflée pour autant.
+
 - **Plus de lien dans la réponse** : Claude répond juste « OK : WhatsApp » (ou « OK : Max », « OK : Max + WhatsApp », « OK : MP3 », « OK : extrait WhatsApp »). L'Explorateur s'ouvre déjà sur la vidéo ; le lien faisait apparaître un message d'erreur dans l'application Claude. Si l'Explorateur ne s'ouvre pas, la réponse donne le dossier en texte.
 - La vidéo reste mieux sélectionnée dans l'Explorateur juste après le téléchargement.
 
